@@ -1,0 +1,14 @@
+# Sensitive WARP MASQUE credentials & scan outputs (NEVER commit!)
+warp_masque_account.json
+*config.json
+output/
+*.csv
+usque
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store

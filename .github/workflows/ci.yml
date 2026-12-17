@@ -1,0 +1,56 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Protocol & Tunnel Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run protocol and live H2 MASQUE tests
+        run: python3 tests/test_protocol.py
+
+      - name: Verify CLI doctor check
+        run: python3 masque_finder.py doctor
+
+  release:
+    name: Package & Publish GitHub Release
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build release archive
+        run: |
+          mkdir -p dist
+          zip -r "dist/masque-sni-finder-${GITHUB_REF_NAME}.zip" . \
+            -x ".git/*" "dist/*" "**/__pycache__/*" "*.pyc"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/masque-sni-finder-*.zip
+          generate_release_notes: true

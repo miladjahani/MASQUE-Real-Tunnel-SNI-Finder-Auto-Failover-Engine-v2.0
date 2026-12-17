@@ -1,0 +1,4 @@
+cryptography>=41.0.0
+h2>=4.1.0
+# Optional for full HTTP/3 QUIC datagram verification (recommended on Linux/Termux with clang/rust):
+# aioquic>=1.0.0
